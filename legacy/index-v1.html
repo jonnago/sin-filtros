@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SIN FILTROS 🔥 - Juego de Fiesta</title>
+  <style>
+    :root {
+      --bg: #090612;
+      --card: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --pink: #ff2e93;
+      --purple: #8a2be2;
+      --orange: #ff6b00;
+      --cyan: #00f0ff;
+      --text: #ffffff;
+      --muted: #b5aec8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #2b0f4c 0%, var(--bg) 55%, #19071a 100%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, var(--pink), var(--orange));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .icon-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .icon-btn:active { transform: scale(0.94); }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      animation: fadeUp 0.28s ease;
+    }
+
+    .screen.active { display: flex; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Typography */
+    .glass-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 { font-size: 2rem; font-weight: 900; line-height: 1.1; margin-bottom: 8px; }
+    h2 { font-size: 1.35rem; font-weight: 800; margin-bottom: 12px; }
+    p.sub { color: var(--muted); font-size: 0.95rem; line-height: 1.4; }
+
+    /* Inputs & Buttons */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus { border-color: var(--pink); }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s;
+      color: #fff;
+    }
+
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pink), var(--orange));
+      box-shadow: 0 8px 24px rgba(255, 46, 147, 0.35);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--card-border);
+    }
+
+    .btn-add {
+      width: auto;
+      padding: 0 18px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+    }
+
+    /* Player Chips */
+    .players-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid var(--card-border);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .chip button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    /* Intensity Selector */
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .mode-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px 6px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .mode-btn.selected {
+      border-color: var(--pink);
+      color: #fff;
+      background: rgba(255, 46, 147, 0.18);
+      box-shadow: 0 0 15px rgba(255, 46, 147, 0.25);
+    }
+
+    /* Surprise Cards Toggle */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 215, 0, 0.08);
+      border: 1px solid rgba(255, 215, 0, 0.28);
+      border-radius: 16px;
+      padding: 11px 14px;
+      cursor: pointer;
+    }
+
+    .toggle-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toggle-label span {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #fff;
+    }
+
+    .toggle-label small {
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      transition: background 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .switch input:checked + .slider {
+      background: linear-gradient(135deg, #ffd700, var(--orange));
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.45);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    /* Question Display */
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      background: rgba(255, 46, 147, 0.2);
+      color: #ff7cc0;
+      border: 1px solid rgba(255, 46, 147, 0.4);
+      margin-bottom: 16px;
+    }
+
+    .badge-drinks {
+      background: rgba(255, 107, 0, 0.22);
+      color: #ffbe7b;
+      border-color: rgba(255, 107, 0, 0.5);
+      margin-bottom: 14px;
+    }
+
+    .question-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      margin: 12px 0 20px;
+      padding: 30px 22px;
+      background: linear-gradient(160deg, rgba(138, 43, 226, 0.25), rgba(255, 46, 147, 0.15));
+      border: 1.5px solid rgba(255, 46, 147, 0.35);
+      border-radius: 28px;
+    }
+
+    .question-text {
+      font-size: 1.65rem;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    /* Pass Phone Privacy Screen */
+    .center-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .big-emoji {
+      font-size: 4.5rem;
+      animation: bounce 1.4s infinite ease-in-out;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .voter-name {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--cyan);
+    }
+
+    /* Voting Grid */
+    .vote-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+      overflow-y: auto;
+      padding-bottom: 12px;
+    }
+
+    .vote-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.05rem;
+      transition: all 0.15s;
+    }
+
+    .vote-card:active {
+      transform: scale(0.94);
+      background: rgba(255, 46, 147, 0.35);
+      border-color: var(--pink);
+    }
+
+    .vote-avatar { font-size: 2rem; }
+
+    /* Suspense Countdown */
+    .countdown-num {
+      font-size: 6.5rem;
+      font-weight: 900;
+      background: linear-gradient(180deg, #fff, var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: pop 0.7s ease infinite;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.6); opacity: 0.3; }
+      50% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 0.9; }
+    }
+
+    /* Result Screen */
+    .winner-banner {
+      text-align: center;
+      padding: 15px 16px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(255, 46, 147, 0.25), rgba(255, 107, 0, 0.25));
+      border: 2px solid var(--pink);
+      margin-bottom: 10px;
+    }
+
+    .winner-banner.kamikaze-win {
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.28), rgba(255, 107, 0, 0.22));
+      border-color: #ffd700;
+      box-shadow: 0 0 24px rgba(255, 215, 0, 0.35);
+    }
+
+    .drink-pill {
+      display: inline-block;
+      margin-top: 8px;
+      background: var(--orange);
+      color: #fff;
+      font-weight: 900;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.98rem;
+      box-shadow: 0 4px 16px rgba(255, 107, 0, 0.5);
+    }
+
+    .drink-pill.saved {
+      background: linear-gradient(135deg, #00c853, #00e676);
+      color: #062111;
+      box-shadow: 0 4px 16px rgba(0, 230, 118, 0.45);
+    }
+
+    .bars {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 8px 0 12px;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    /* Surprise Cards & Animations */
+    @keyframes surpriseEntrance {
+      0% { opacity: 0; transform: scale(0.92) translateY(10px); box-shadow: 0 0 0 rgba(255, 215, 0, 0); }
+      55% { opacity: 1; transform: scale(1.02) translateY(0); box-shadow: 0 0 28px rgba(255, 215, 0, 0.55); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes neonGlowPulse {
+      0%, 100% { box-shadow: 0 0 14px rgba(255, 215, 0, 0.32), inset 0 0 12px rgba(255, 46, 147, 0.14); }
+      50% { box-shadow: 0 0 24px rgba(255, 46, 147, 0.5), inset 0 0 18px rgba(255, 215, 0, 0.22); }
+    }
+
+    @keyframes lightningPulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(255, 230, 0, 0.35), inset 0 0 20px rgba(255, 230, 0, 0.1); }
+      50% { box-shadow: 0 0 32px rgba(255, 230, 0, 0.65), inset 0 0 28px rgba(255, 230, 0, 0.22); }
+    }
+
+    .kamikaze-banner {
+      display: none;
+      margin-top: 8px;
+      padding: 11px 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.22), rgba(255, 107, 0, 0.18));
+      border: 1.5px solid #ffd700;
+      animation: surpriseEntrance 0.45s ease, neonGlowPulse 2.4s infinite ease-in-out;
+    }
+
+    .kamikaze-banner.active { display: block; }
+
+    .kamikaze-title {
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #ffe666;
+      margin-bottom: 3px;
+    }
+
+    .kamikaze-desc {
+      font-size: 0.84rem;
+      line-height: 1.3;
+      color: #fff8dc;
+      font-weight: 600;
+    }
+
+    .lightning-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      margin: 12px 0 18px;
+      padding: 28px 22px;
+      border-radius: 28px;
+      background: linear-gradient(160deg, rgba(255, 230, 0, 0.16), rgba(255, 107, 0, 0.14) 55%, rgba(23, 16, 38, 0.92));
+      border: 2px solid #ffe600;
+      animation: surpriseEntrance 0.45s ease, lightningPulse 2s infinite ease-in-out;
+    }
+
+    .badge-lightning {
+      background: rgba(255, 230, 0, 0.2);
+      color: #ffe600;
+      border-color: rgba(255, 230, 0, 0.65);
+      margin-bottom: 0;
+    }
+
+    .lightning-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #ffe600;
+      letter-spacing: 0.6px;
+      margin-bottom: 12px;
+    }
+
+    .lightning-text {
+      font-size: 1.42rem;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #fff;
+    }
+
+    .surprise-card {
+      display: none;
+      margin-bottom: 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.16), rgba(255, 46, 147, 0.18));
+      border: 1.5px solid #ffd700;
+      animation: surpriseEntrance 0.45s ease, neonGlowPulse 2.4s infinite ease-in-out;
+    }
+
+    .surprise-card.active { display: block; }
+
+    .surprise-card-title {
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #ffe666;
+      margin-bottom: 6px;
+    }
+
+    .surprise-card-sub {
+      font-size: 0.85rem;
+      color: #f3ecff;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #ffd700, #ff6b00);
+      color: #16091f;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      box-shadow: 0 6px 20px rgba(255, 215, 0, 0.35);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #00c853, #00a844);
+      padding: 13px 12px;
+      font-size: 0.92rem;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ff2e55, #d50032);
+      padding: 13px 12px;
+      font-size: 0.92rem;
+    }
+
+    .traitor-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .traitor-btn {
+      flex: 1 1 calc(50% - 4px);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 215, 0, 0.4);
+      border-radius: 12px;
+      padding: 9px 10px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+
+    .traitor-btn:active {
+      transform: scale(0.95);
+      background: rgba(255, 215, 0, 0.25);
+    }
+
+    .surprise-alert {
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      line-height: 1.3;
+      animation: surpriseEntrance 0.35s ease;
+    }
+
+    .surprise-alert.success {
+      background: rgba(0, 230, 118, 0.18);
+      border: 1.5px solid #00e676;
+      color: #b9ffd9;
+    }
+
+    .surprise-alert.fail {
+      background: rgba(255, 46, 85, 0.2);
+      border: 1.5px solid #ff3b6b;
+      color: #ffd1dc;
+    }
+
+    .modal-surprise {
+      border: 2px solid #ffd700;
+      box-shadow: 0 0 32px rgba(255, 215, 0, 0.32), 0 0 20px rgba(255, 46, 147, 0.25);
+      animation: surpriseEntrance 0.35s ease;
+    }
+
+    .confession-box {
+      margin: 12px 0 16px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #fff;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      height: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 20;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: #171026;
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 22px;
+    }
+
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-weight: 700;
+    }
+
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .spacer { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="app">
+    <div class="topbar">
+      <div class="logo">🔥 SIN FILTROS</div>
+      <div class="icon-actions">
+        <button class="icon-btn" id="btnAddQ" title="Añadir pregunta">➕</button>
+        <button class="icon-btn" id="btnRank" title="Ranking de tragos">🍻</button>
+        <button class="icon-btn" id="btnSound" title="Sonido">🔊</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 1: LOBBY -->
+    <section id="screen-lobby" class="screen active">
+      <div class="glass-card">
+        <h1>¿Quién bebe hoy? 😈</h1>
+        <p class="sub">Salen preguntas muy picantes, votáis en secreto pasando el móvil y el más votado bebe. Nadie sabrá quién le votó.</p>
+
+        <div class="input-row">
+          <input type="text" id="playerInput" placeholder="Nombre del jugador..." maxlength="16" />
+          <button class="btn btn-add" id="addPlayerBtn">Añadir</button>
+        </div>
+
+        <div class="players-list" id="playersList"></div>
+
+        <p class="sub" style="margin-top:8px; font-weight:700; color:#fff;">Nivel de picante:</p>
+        <div class="modes">
+          <button class="mode-btn" data-mode="salseo">😏 Salseo</button>
+          <button class="mode-btn selected" data-mode="picante">🔥 Picante</button>
+          <button class="mode-btn" data-mode="caos">💀 Sin Filtros</button>
+        </div>
+
+        <label class="toggle-row" for="surpriseToggle">
+          <div class="toggle-label">
+            <span>🃏 Cartas Sorpresa</span>
+            <small>Faroles, traidores, confesiones y retos relámpago</small>
+          </div>
+          <span class="switch">
+            <input type="checkbox" id="surpriseToggle" checked />
+            <span class="slider"></span>
+          </span>
+        </label>
+      </div>
+
+      <div class="spacer" style="margin-top:14px;">
+        <button class="btn btn-primary" id="startGameBtn" disabled>Empezar Fiesta (mín. 3)</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: QUESTION -->
+    <section id="screen-question" class="screen">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="badge" id="roundBadge" style="margin-bottom:0;">Ronda 1</span>
+        <button class="icon-btn" id="skipQuestionBtn">Cambiar pregunta 🔀</button>
+      </div>
+
+      <div class="kamikaze-banner" id="kamikazeBanner">
+        <div class="kamikaze-title">🎭 CARTA SORPRESA · FAROL KAMIKAZE</div>
+        <div class="kamikaze-desc">Si te votas a ti mismo y ganas la ronda, te salvas y beben TODOS los demás 1 trago.</div>
+      </div>
+
+      <div class="question-box">
+        <div style="font-size:2.4rem; margin-bottom:10px;">🌶️</div>
+        <span class="badge badge-drinks" id="drinksInPlayBadge">🍺 En juego: 1 trago</span>
+        <div class="question-text" id="questionText">...</div>
+      </div>
+
+      <div class="spacer">
+        <button class="btn btn-primary" id="startVoteBtn">Empezar Votación Secreta 🤫</button>
+        <button class="btn btn-secondary" id="backLobbyBtn">Editar Jugadores</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2B: LIGHTNING CARD -->
+    <section id="screen-lightning" class="screen">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="badge badge-lightning" id="lightningRoundBadge">Ronda 1 · ⚡ RELÁMPAGO</span>
+      </div>
+
+      <div class="lightning-box">
+        <div style="font-size:3.2rem; margin-bottom:10px;">⚡</div>
+        <span class="badge badge-lightning" style="margin-bottom:14px;">CARTA RELÁMPAGO</span>
+        <div class="lightning-title" id="lightningTitle">⚡ ACCIÓN INSTANTÁNEA</div>
+        <div class="lightning-text" id="lightningText">...</div>
+      </div>
+
+      <div class="spacer">
+        <button class="btn btn-primary" id="lightningNextBtn">Hecho, siguiente ronda 🔥</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: PASS PHONE -->
+    <section id="screen-pass" class="screen">
+      <div class="center-box">
+        <div class="big-emoji" id="passEmoji">🤫</div>
+        <p class="sub" style="font-size:1.1rem;">Pásale el móvil a...</p>
+        <div class="voter-name" id="passPlayerName">Alex</div>
+        <p class="sub">Nadie mire la pantalla 👀<br/>El voto es 100% anónimo.</p>
+      </div>
+      <div class="spacer">
+        <button class="btn btn-primary" id="readyToVoteBtn">Soy yo, quiero votar 🗳️</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: VOTE -->
+    <section id="screen-vote" class="screen">
+      <span class="badge" id="voterBadge">Turno secreto</span>
+      <h2 id="voteQuestionReminder" style="font-size:1.15rem; line-height:1.3;"></h2>
+      <p class="sub">Toca a la persona que crees que encaja más:</p>
+      <div class="vote-grid" id="voteGrid"></div>
+    </section>
+
+    <!-- SCREEN 5: SUSPENSE -->
+    <section id="screen-suspense" class="screen">
+      <div class="center-box">
+        <p class="sub" style="font-size:1.2rem; font-weight:700; color:#fff;">Contando votos anónimos... 🥁</p>
+        <div class="countdown-num" id="countdownNum">3</div>
+        <p class="sub">Preparad los vasos 🍻</p>
+      </div>
+    </section>
+
+    <!-- SCREEN 6: RESULT -->
+    <section id="screen-result" class="screen">
+      <div class="winner-banner" id="winnerBanner">
+        <div style="font-size:0.8rem; text-transform:uppercase; font-weight:800; letter-spacing:1px; color:#ffd1e8;" id="resultTag">EL GRUPO HA HABLADO</div>
+        <h1 id="winnerNames" style="margin:6px 0 2px; font-size:1.75rem;">...</h1>
+        <div class="drink-pill" id="drinkText">🍺 BEBE 3 TRAGOS</div>
+      </div>
+
+      <div class="surprise-card" id="surpriseResultBox"></div>
+
+      <p class="sub" style="font-weight:700; color:#fff; font-size:0.88rem;">Recuento anónimo de votos:</p>
+      <div class="bars" id="resultBars"></div>
+
+      <div class="spacer">
+        <button class="btn btn-primary" id="nextRoundBtn">Siguiente Pregunta 🔥</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: RANKING -->
+  <div class="modal-backdrop" id="rankModal">
+    <div class="modal">
+      <h2>🍻 Ranking de Tragos</h2>
+      <div id="rankList" style="margin:12px 0 18px;"></div>
+      <button class="btn btn-secondary" onclick="closeModal('rankModal')">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOM QUESTION -->
+  <div class="modal-backdrop" id="customQModal">
+    <div class="modal">
+      <h2>😈 Añadir Pregunta Propia</h2>
+      <p class="sub">Se colará aleatoriamente en la partida sin que nadie sepa quién la escribió.</p>
+      <input type="text" id="customQInput" placeholder="Ej: ¿Quién del grupo..." style="width:100%; margin:14px 0;" />
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-secondary" onclick="closeModal('customQModal')">Cancelar</button>
+        <button class="btn btn-primary" id="saveCustomQBtn">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIESA O BEBE -->
+  <div class="modal-backdrop" id="confessionModal">
+    <div class="modal modal-surprise">
+      <span class="badge badge-drinks" style="margin-bottom:10px;">🗣️ CONFIESA O BEBE</span>
+      <h2 id="confessionTargetTitle" style="margin-bottom:4px; font-size:1.2rem;">Reto en voz alta</h2>
+      <p class="sub" style="font-size:0.86rem;">Si el grupo da el visto bueno, te libras de beber esta ronda.</p>
+      <div class="confession-box" id="confessionText">...</div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="btn btn-success" id="confessionDoneBtn">✅ Lo ha hecho (0 tragos)</button>
+        <button class="btn btn-danger" id="confessionFailBtn">❌ Se ha rajado (+1 trago extra)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script>
+    const AVATARS = ["😈", "🦊", "🔥", "👽", "🦄", "💀", "🐯", "🌶️", "⚡", "🪩", "🍾", "🐍"];
+    const SURPRISE_CATEGORIES = ["pre", "post", "relampago"];
+
+    // --- ESTADO DEL JUEGO ---
+    let players = []; // { id, name, emoji, drinks }
+    let selectedMode = "picante";
+    let deck = [];
+    let confessionDeck = [];
+    let lightningDeck = [];
+    let currentQuestion = null; // { text, drinks }
+    let round = 0;
+    let currentVoterIndex = 0;
+    let votes = {}; // { playerId: count }
+    let voteDetails = {}; // { [voterId]: targetId } - interno, nunca mostrado en barras
+    let soundEnabled = true;
+
+    // --- ESTADO DE CARTAS SORPRESA ---
+    let surpriseCardsEnabled = true;
+    let surpriseCooldown = 0; // mínimo 2 rondas normales entre cartas sorpresa
+    let surpriseCategoryIndex = 0;
+    let postCardToggle = 0; // alterna "confiesa" y "caza_traidor"
+    let activeRoundSurprise = null; // null | "kamikaze" | "post" | "relampago" | "confiesa" | "caza_traidor"
+    const surpriseQueue = (() => {
+      const q = new URLSearchParams(window.location.search).get("surpriseQueue");
+      return q ? q.split(",").map((s) => s.trim()).filter(Boolean) : [];
+    })();
+    let lastRoundContext = null;
+
+    // --- WEB AUDIO API (Efectos de sonido sin archivos externos) ---
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(freq, duration = 0.12, type = "sine", vol = 0.15) {
+      if (!soundEnabled) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playSurpriseSound(variant = "reveal") {
+      if (variant === "reveal") {
+        vibrate([60, 40, 60, 40, 120]);
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, idx) => {
+          setTimeout(() => playTone(f, 0.16, "sawtooth", 0.12), idx * 75);
+        });
+      } else if (variant === "success") {
+        vibrate([50, 35, 110]);
+        [587.33, 880, 1174.66].forEach((f, idx) => {
+          setTimeout(() => playTone(f, 0.2, "triangle", 0.18), idx * 90);
+        });
+      } else if (variant === "fail") {
+        vibrate([110, 50, 160]);
+        [360, 270, 185].forEach((f, idx) => {
+          setTimeout(() => playTone(f, 0.22, "sawtooth", 0.14), idx * 110);
+        });
+      }
+    }
+
+    function vibrate(pattern) {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    }
+
+    // --- HELPERS UI ---
+    const $ = (id) => document.getElementById(id);
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      $(id).classList.add("active");
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // --- LOBBY ---
+    function renderPlayers() {
+      const list = $("playersList");
+      list.innerHTML = "";
+      players.forEach((p) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.innerHTML = `<span>${p.emoji} ${p.name}</span><button onclick="removePlayer('${p.id}')">✕</button>`;
+        list.appendChild(chip);
+      });
+      const btn = $("startGameBtn");
+      btn.disabled = players.length < 3;
+      btn.textContent = players.length < 3
+        ? `Faltan ${3 - players.length} jugadores (mín. 3)`
+        : `🔥 Empezar con ${players.length} jugadores`;
+    }
+
+    function addPlayer() {
+      const input = $("playerInput");
+      const name = input.value.trim();
+      if (!name) return;
+      if (players.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
+        input.value = "";
+        return;
+      }
+      players.push({
+        id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+        name,
+        emoji: AVATARS[players.length % AVATARS.length],
+        drinks: 0
+      });
+      input.value = "";
+      playTone(520, 0.08, "triangle");
+      renderPlayers();
+    }
+
+    window.removePlayer = (id) => {
+      players = players.filter((p) => p.id !== id);
+      renderPlayers();
+    };
+
+    $("addPlayerBtn").addEventListener("click", addPlayer);
+    $("playerInput").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") addPlayer();
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedMode = btn.dataset.mode;
+        deck = [];
+        confessionDeck = [];
+        lightningDeck = [];
+        playTone(440, 0.07);
+      });
+    });
+
+    $("surpriseToggle").addEventListener("change", (e) => {
+      surpriseCardsEnabled = e.target.checked;
+      playTone(surpriseCardsEnabled ? 620 : 320, 0.08, "triangle");
+    });
+
+    // --- PARTIDA ---
+    function formatDrinksLabel(count, uppercase = false) {
+      const word = count === 1 ? "trago" : "tragos";
+      return `${count} ${uppercase ? word.toUpperCase() : word}`;
+    }
+
+    function buildDeck() {
+      deck = shuffle([...QUESTIONS[selectedMode]]);
+    }
+
+    function buildSurpriseDecks() {
+      confessionDeck = shuffle([...CONFESSIONS[selectedMode]]);
+      lightningDeck = shuffle([...LIGHTNING_CARDS[selectedMode]]);
+    }
+
+    let lastConfessionText = null;
+    function drawConfession() {
+      if (confessionDeck.length === 0) {
+        confessionDeck = shuffle([...CONFESSIONS[selectedMode]]);
+        if (confessionDeck.length > 1 && lastConfessionText && confessionDeck[confessionDeck.length - 1] === lastConfessionText) {
+          const swapIdx = Math.floor(Math.random() * (confessionDeck.length - 1));
+          [confessionDeck[confessionDeck.length - 1], confessionDeck[swapIdx]] = [confessionDeck[swapIdx], confessionDeck[confessionDeck.length - 1]];
+        }
+      }
+      lastConfessionText = confessionDeck.pop();
+      return lastConfessionText;
+    }
+
+    let lastLightningTitle = null;
+    function drawLightning() {
+      if (lightningDeck.length === 0) {
+        lightningDeck = shuffle([...LIGHTNING_CARDS[selectedMode]]);
+        if (lightningDeck.length > 1 && lastLightningTitle && lightningDeck[lightningDeck.length - 1].title === lastLightningTitle) {
+          const swapIdx = Math.floor(Math.random() * (lightningDeck.length - 1));
+          [lightningDeck[lightningDeck.length - 1], lightningDeck[swapIdx]] = [lightningDeck[swapIdx], lightningDeck[lightningDeck.length - 1]];
+        }
+      }
+      const card = lightningDeck.pop();
+      lastLightningTitle = card.title;
+      return card;
+    }
+
+    function drawQuestion() {
+      if (deck.length === 0) {
+        buildDeck();
+        if (deck.length > 1 && currentQuestion && deck[deck.length - 1].text === currentQuestion.text) {
+          const swapIdx = Math.floor(Math.random() * (deck.length - 1));
+          [deck[deck.length - 1], deck[swapIdx]] = [deck[swapIdx], deck[deck.length - 1]];
+        }
+      }
+      return deck.pop();
+    }
+
+    function rollSurpriseForRound() {
+      if (!surpriseCardsEnabled) {
+        return null;
+      }
+      if (surpriseQueue.length > 0) {
+        surpriseCooldown = 2;
+        return surpriseQueue.shift();
+      }
+      if (surpriseCooldown > 0) {
+        surpriseCooldown--;
+        return null;
+      }
+      if (Math.random() < 0.30) {
+        const category = SURPRISE_CATEGORIES[surpriseCategoryIndex % SURPRISE_CATEGORIES.length];
+        surpriseCategoryIndex++;
+        surpriseCooldown = 2;
+        if (category === "pre") return "kamikaze";
+        if (category === "relampago") return "relampago";
+        return "post";
+      }
+      return null;
+    }
+
+    function renderCurrentQuestion() {
+      $("questionText").textContent = currentQuestion.text;
+      const icon = currentQuestion.drinks >= 3 ? "🔥" : "🍺";
+      $("drinksInPlayBadge").textContent = `${icon} En juego: ${formatDrinksLabel(currentQuestion.drinks)}`;
+    }
+
+    function nextQuestion() {
+      round++;
+      activeRoundSurprise = rollSurpriseForRound();
+
+      if (activeRoundSurprise === "relampago") {
+        const card = drawLightning();
+        $("lightningRoundBadge").textContent = `Ronda ${round} · ⚡ RELÁMPAGO`;
+        $("lightningTitle").textContent = card.title;
+        $("lightningText").textContent = card.text;
+        playSurpriseSound("reveal");
+        showScreen("screen-lightning");
+        return;
+      }
+
+      currentQuestion = drawQuestion();
+      const modeLabel = selectedMode === "caos" ? "SIN FILTROS" : selectedMode.toUpperCase();
+      $("roundBadge").textContent = `Ronda ${round} · ${modeLabel}`;
+      const isKamikaze = activeRoundSurprise === "kamikaze";
+      $("kamikazeBanner").classList.toggle("active", isKamikaze);
+      if (isKamikaze) playSurpriseSound("reveal");
+      renderCurrentQuestion();
+      showScreen("screen-question");
+    }
+
+    $("lightningNextBtn").addEventListener("click", nextQuestion);
+
+    $("startGameBtn").addEventListener("click", () => {
+      round = 0;
+      currentQuestion = null;
+      surpriseCooldown = 0;
+      activeRoundSurprise = null;
+      buildDeck();
+      buildSurpriseDecks();
+      playTone(660, 0.14, "triangle");
+      nextQuestion();
+    });
+
+    $("skipQuestionBtn").addEventListener("click", () => {
+      currentQuestion = drawQuestion();
+      renderCurrentQuestion();
+      playTone(350, 0.08);
+    });
+
+    $("backLobbyBtn").addEventListener("click", () => showScreen("screen-lobby"));
+
+    // --- FLUJO DE VOTACIÓN ANÓNIMA ---
+    $("startVoteBtn").addEventListener("click", () => {
+      votes = {};
+      voteDetails = {};
+      players.forEach((p) => (votes[p.id] = 0));
+      currentVoterIndex = 0;
+      showPassScreen();
+    });
+
+    function showPassScreen() {
+      const voter = players[currentVoterIndex];
+      $("passEmoji").textContent = voter.emoji;
+      $("passPlayerName").textContent = voter.name;
+      showScreen("screen-pass");
+    }
+
+    $("readyToVoteBtn").addEventListener("click", () => {
+      const voter = players[currentVoterIndex];
+      $("voterBadge").textContent = `Vota ${voter.name} (${currentVoterIndex + 1}/${players.length})`;
+      $("voteQuestionReminder").textContent = currentQuestion.text;
+
+      const grid = $("voteGrid");
+      grid.innerHTML = "";
+      players.forEach((target) => {
+        const card = document.createElement("button");
+        card.className = "vote-card";
+        card.innerHTML = `<span class="vote-avatar">${target.emoji}</span><span>${target.name}</span>`;
+        card.onclick = () => castVote(target.id);
+        grid.appendChild(card);
+      });
+
+      playTone(480, 0.08);
+      showScreen("screen-vote");
+    });
+
+    function castVote(targetId) {
+      const voter = players[currentVoterIndex];
+      votes[targetId]++;
+      voteDetails[voter.id] = targetId;
+      playTone(720, 0.1, "sine");
+      vibrate(30);
+      currentVoterIndex++;
+
+      if (currentVoterIndex < players.length) {
+        showPassScreen();
+      } else {
+        startSuspense();
+      }
+    }
+
+    // --- CUENTA ATRÁS Y RESULTADO ---
+    function startSuspense() {
+      showScreen("screen-suspense");
+      let count = 3;
+      $("countdownNum").textContent = count;
+      playTone(300, 0.15, "sawtooth", 0.1);
+      vibrate(40);
+
+      const timer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          $("countdownNum").textContent = count;
+          playTone(300 + (3 - count) * 120, 0.15, "sawtooth", 0.1);
+          vibrate(40);
+        } else {
+          clearInterval(timer);
+          showResults();
+        }
+      }, 750);
+    }
+
+    function formatResultDrinkPill(drinksCount, isUnanimous, isTie) {
+      const drinksText = formatDrinksLabel(drinksCount, true);
+      if (isUnanimous) {
+        return drinksCount >= 5
+          ? `🍻 ¡BEBE ${drinksText} (O FONDO)!`
+          : `🍻 ¡BEBE ${drinksText}!`;
+      }
+      if (isTie) {
+        return `🍺 BEBEN ${drinksText} CADA UNO`;
+      }
+      return `🍺 BEBE ${drinksText}`;
+    }
+
+    function renderConfessionCard() {
+      const box = $("surpriseResultBox");
+      box.innerHTML = `
+        <div class="surprise-card-title">🗣️ CARTA SORPRESA · CONFIESA O BEBE</div>
+        <div class="surprise-card-sub">Tienes una oportunidad de oro para librarte de beber si te atreves a responder en voz alta.</div>
+        <button class="btn btn-gold" id="openConfessionBtn">⚡ Intentar salvarme (Confesión)</button>
+      `;
+      box.classList.add("active");
+      $("openConfessionBtn").addEventListener("click", () => {
+        const names = lastRoundContext.winners.map((w) => `${w.emoji} ${w.name}`).join(" & ");
+        $("confessionTargetTitle").textContent = `Reto para ${names}`;
+        $("confessionText").textContent = drawConfession();
+        $("confessionModal").classList.add("open");
+        playSurpriseSound("reveal");
+      });
+      playSurpriseSound("reveal");
+    }
+
+    function renderTraitorHunterCard(winner) {
+      const box = $("surpriseResultBox");
+      const suspects = players.filter((p) => p.id !== winner.id);
+      box.innerHTML = `
+        <div class="surprise-card-title">🕵️‍♂️ CARTA SORPRESA · CAZA AL TRAIDOR</div>
+        <div class="surprise-card-sub">Elige a 1 persona que creas que te ha votado:</div>
+        <div class="traitor-grid" id="traitorGrid"></div>
+      `;
+      const grid = $("traitorGrid");
+      suspects.forEach((suspect) => {
+        const btn = document.createElement("button");
+        btn.className = "traitor-btn";
+        btn.textContent = `${suspect.emoji} ${suspect.name}`;
+        btn.addEventListener("click", () => resolveTraitorGuess(winner, suspect));
+        grid.appendChild(btn);
+      });
+      box.classList.add("active");
+      playSurpriseSound("reveal");
+    }
+
+    function resolveTraitorGuess(winner, chosen) {
+      const box = $("surpriseResultBox");
+      const drinksShared = lastRoundContext.drinksToTake;
+      const caught = voteDetails[chosen.id] === winner.id;
+
+      if (caught) {
+        chosen.drinks += drinksShared;
+        box.innerHTML = `
+          <div class="surprise-card-title">🕵️‍♂️ CAZA AL TRAIDOR · RESUELTO</div>
+          <div class="surprise-alert success">✅ ¡TRAIDOR CAZADO! ${chosen.name} te votó y bebe ${formatDrinksLabel(drinksShared)} contigo</div>
+        `;
+        playSurpriseSound("success");
+        launchConfetti();
+      } else {
+        winner.drinks += 1;
+        const newTotal = drinksShared + 1;
+        $("drinkText").textContent = formatResultDrinkPill(newTotal, lastRoundContext.isUnanimous, false);
+        box.innerHTML = `
+          <div class="surprise-card-title">🕵️‍♂️ CAZA AL TRAIDOR · RESUELTO</div>
+          <div class="surprise-alert fail">❌ ¡FALLASTE! ${chosen.name} NO te votó. Bebes +1 trago extra por paranoico</div>
+        `;
+        playSurpriseSound("fail");
+      }
+    }
+
+    $("confessionDoneBtn").addEventListener("click", () => {
+      if (!lastRoundContext) return;
+      const { winners, drinksToTake } = lastRoundContext;
+      winners.forEach((w) => {
+        w.drinks = Math.max(0, w.drinks - drinksToTake);
+      });
+      $("drinkText").textContent = winners.length > 1 ? "😇 ¡SALVADOS! 0 TRAGOS" : "😇 ¡SALVADO! 0 TRAGOS";
+      $("drinkText").classList.add("saved");
+      $("surpriseResultBox").innerHTML = `
+        <div class="surprise-card-title">🗣️ CONFIESA O BEBE · RESUELTO</div>
+        <div class="surprise-alert success">✅ ¡Reto superado! Se restan los ${formatDrinksLabel(drinksToTake)} de esta ronda.</div>
+      `;
+      closeModal("confessionModal");
+      playSurpriseSound("success");
+      launchConfetti();
+    });
+
+    $("confessionFailBtn").addEventListener("click", () => {
+      if (!lastRoundContext) return;
+      const { winners, drinksToTake, isUnanimous, isTie } = lastRoundContext;
+      winners.forEach((w) => {
+        w.drinks += 1;
+      });
+      const newTotal = drinksToTake + 1;
+      $("drinkText").textContent = formatResultDrinkPill(newTotal, isUnanimous, isTie);
+      $("surpriseResultBox").innerHTML = `
+        <div class="surprise-card-title">🗣️ CONFIESA O BEBE · RESUELTO</div>
+        <div class="surprise-alert fail">❌ ¡Se ha rajado! Suma +1 trago extra (total: ${formatDrinksLabel(newTotal)}).</div>
+      `;
+      closeModal("confessionModal");
+      playSurpriseSound("fail");
+    });
+
+    function showResults() {
+      const sorted = [...players].sort((a, b) => votes[b.id] - votes[a.id]);
+      const maxVotes = votes[sorted[0].id];
+      const winners = sorted.filter((p) => votes[p.id] === maxVotes);
+      const isUnanimous = maxVotes === players.length;
+      const isTie = winners.length > 1;
+
+      const banner = $("winnerBanner");
+      const drinkPill = $("drinkText");
+      const surpriseBox = $("surpriseResultBox");
+      banner.classList.remove("kamikaze-win");
+      drinkPill.classList.remove("saved");
+      surpriseBox.classList.remove("active");
+      surpriseBox.innerHTML = "";
+
+      const kamikazeWinners = activeRoundSurprise === "kamikaze"
+        ? winners.filter((w) => voteDetails[w.id] === w.id)
+        : [];
+
+      if (kamikazeWinners.length > 0) {
+        const kamikazeIds = new Set(kamikazeWinners.map((w) => w.id));
+        players.forEach((p) => {
+          if (!kamikazeIds.has(p.id)) p.drinks += 1;
+        });
+
+        lastRoundContext = { winners: kamikazeWinners, drinksToTake: 0, isUnanimous: false, isTie: false };
+        banner.classList.add("kamikaze-win");
+        $("resultTag").textContent = "🎭 ¡FAROL KAMIKAZE LOGRADO! 🎭";
+        $("winnerNames").textContent = kamikazeWinners.map((w) => `${w.emoji} ${w.name}`).join(" & ");
+        drinkPill.textContent = "🥂 SE SALVA (0 TRAGOS) · RESTO BEBE 1";
+        drinkPill.classList.add("saved");
+
+        surpriseBox.innerHTML = `
+          <div class="surprise-card-title">🎭 FAROL KAMIKAZE · ACTIVADO</div>
+          <div class="surprise-alert success">🔥 ¡Jugada maestra! Se votó a sí mismo y ganó la ronda: bebe 0 tragos y todos los demás suman 1 trago.</div>
+        `;
+        surpriseBox.classList.add("active");
+        playSurpriseSound("success");
+      } else {
+        let drinksToTake;
+        if (isUnanimous) {
+          drinksToTake = currentQuestion.drinks + 1;
+        } else if (isTie) {
+          drinksToTake = Math.max(1, currentQuestion.drinks - 1);
+        } else {
+          drinksToTake = currentQuestion.drinks;
+        }
+
+        winners.forEach((w) => (w.drinks += drinksToTake));
+        lastRoundContext = { winners, drinksToTake, isUnanimous, isTie };
+
+        $("resultTag").textContent = isUnanimous
+          ? "🚨 ¡UNANIMIDAD TOTAL! TODOS TE SEÑALAN 🚨"
+          : isTie
+          ? "⚖️ ¡EMPATE! BEBEN TODOS LOS EMPATADOS"
+          : "🎯 EL GRUPO HA HABLADO";
+
+        $("winnerNames").textContent = winners.map((w) => `${w.emoji} ${w.name}`).join(" & ");
+        drinkPill.textContent = formatResultDrinkPill(drinksToTake, isUnanimous, isTie);
+
+        if (activeRoundSurprise === "confiesa") {
+          renderConfessionCard();
+        } else if (activeRoundSurprise === "caza_traidor") {
+          if (!isTie) renderTraitorHunterCard(winners[0]);
+          else renderConfessionCard();
+        } else if (activeRoundSurprise === "post") {
+          if (isTie) {
+            renderConfessionCard();
+          } else {
+            const pick = postCardToggle % 2 === 0 ? "confiesa" : "caza_traidor";
+            postCardToggle++;
+            if (pick === "confiesa") renderConfessionCard();
+            else renderTraitorHunterCard(winners[0]);
+          }
+        } else {
+          playTone(880, 0.25, "triangle", 0.2);
+          setTimeout(() => playTone(1100, 0.35, "triangle", 0.18), 140);
+          vibrate([80, 50, 140]);
+        }
+      }
+
+      // Render barras anónimas (nunca se expone voteDetails)
+      const bars = $("resultBars");
+      bars.innerHTML = "";
+      sorted.forEach((p) => {
+        const count = votes[p.id];
+        const pct = Math.round((count / players.length) * 100);
+        const row = document.createElement("div");
+        row.className = "bar-row";
+        row.innerHTML = `
+          <div class="bar-head">
+            <span>${p.emoji} ${p.name}</span>
+            <span>${count} ${count === 1 ? "voto" : "votos"} (${pct}%)</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 0%"></div>
+          </div>
+        `;
+        bars.appendChild(row);
+        setTimeout(() => {
+          row.querySelector(".bar-fill").style.width = `${pct}%`;
+        }, 80);
+      });
+
+      launchConfetti();
+      showScreen("screen-result");
+    }
+
+    $("nextRoundBtn").addEventListener("click", nextQuestion);
+
+    // --- MODALES Y EXTRAS ---
+    window.closeModal = (id) => $(id).classList.remove("open");
+
+    $("btnRank").addEventListener("click", () => {
+      const list = $("rankList");
+      if (players.length === 0) {
+        list.innerHTML = `<p class="sub">Aún no hay jugadores.</p>`;
+      } else {
+        const ranked = [...players].sort((a, b) => b.drinks - a.drinks);
+        list.innerHTML = ranked
+          .map((p, i) => `<div class="rank-row"><span>#${i + 1} ${p.emoji} ${p.name}</span><span>🍺 ${formatDrinksLabel(p.drinks)}</span></div>`)
+          .join("");
+      }
+      $("rankModal").classList.add("open");
+    });
+
+    $("btnAddQ").addEventListener("click", () => {
+      $("customQInput").value = "";
+      $("customQModal").classList.add("open");
+    });
+
+    $("saveCustomQBtn").addEventListener("click", () => {
+      const q = $("customQInput").value.trim();
+      if (!q) return;
+      const defaultDrinks = selectedMode === "salseo" ? 1 : selectedMode === "picante" ? 2 : 3;
+      const customObj = { text: q, drinks: defaultDrinks };
+      QUESTIONS[selectedMode].push(customObj);
+      // Insertar en posición aleatoria del mazo actual
+      const pos = Math.floor(Math.random() * (deck.length + 1));
+      deck.splice(pos, 0, customObj);
+      closeModal("customQModal");
+      playTone(600, 0.12);
+    });
+
+    $("btnSound").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      $("btnSound").textContent = soundEnabled ? "🔊" : "🔇";
+    });
+
+    // --- CONFETI LIGERO EN CANVAS ---
+    function launchConfetti() {
+      const canvas = $("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#ff2e93", "#ff6b00", "#00f0ff", "#8a2be2", "#ffe600"];
+      const pieces = Array.from({ length: 70 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 100,
+        r: 4 + Math.random() * 6,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vy: 3 + Math.random() * 5,
+        vx: (Math.random() - 0.5) * 4,
+        rot: Math.random() * 360
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += 6;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 110) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SIN FILTROS 🔥 - Multijugador</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="reconnect-banner" id="reconnectBanner">🔄 Reconectando con la sala...</div>
+  <div class="toast" id="toast"></div>
+
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="logo">🔥 SIN FILTROS</div>
+        <span class="room-chip hidden" id="topbarRoomChip">----</span>
+      </div>
+      <div class="icon-actions">
+        <button class="icon-btn hidden" id="btnInfiltrate" title="Infiltrar pregunta">✉️</button>
+        <button class="icon-btn hidden" id="btnTransferHost" title="Ceder Host">👑</button>
+        <button class="icon-btn hidden" id="btnEndParty" title="Terminar Fiesta">🏁</button>
+        <button class="icon-btn hidden" id="btnRank" title="Ranking de tragos">🍻</button>
+        <button class="icon-btn" id="btnSound" title="Sonido">🔊</button>
+      </div>
+    </div>
+
+    <!-- TEAM SCOREBOARD (SOLO EN PARTIDA POR EQUIPOS) -->
+    <div class="team-scoreboard hidden" id="teamScoreboard">
+      <div class="team-score-pill red" id="scoreRedPill">🔴 Rojo: Top -</div>
+      <div class="team-score-divider">|</div>
+      <div class="team-score-pill blue" id="scoreBluePill">🔵 Azul: Top -</div>
+    </div>
+
+    <!-- SCREEN: HOME -->
+    <section id="screen-home" class="screen active">
+      <div class="glass-card home-card">
+        <h1>¿Quién bebe hoy? 😈</h1>
+        <p class="sub">Ahora cada jugador vota en secreto desde su propio móvil en tiempo real. Nadie sabrá quién le votó.</p>
+        <div class="home-actions">
+          <button class="btn btn-primary" id="btnGoCreate">🔥 Crear Sala</button>
+          <button class="btn btn-secondary" id="btnGoJoin">📱 Unirse a Sala</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN: PROFILE (CREATE / JOIN) -->
+    <section id="screen-profile" class="screen">
+      <div class="glass-card">
+        <h2 id="profileTitle">Crear Sala</h2>
+
+        <div id="roomCodeGroup" class="field-group hidden">
+          <label class="field-label" for="roomCodeInput">Código de sala (4 letras)</label>
+          <input type="text" id="roomCodeInput" placeholder="Ej: FUEG" maxlength="4" autocomplete="off" autocapitalize="characters" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="nameInput">Tu nombre</label>
+          <input type="text" id="nameInput" placeholder="Máximo 16 caracteres..." maxlength="16" autocomplete="off" />
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Elige tu avatar</span>
+          <div class="avatar-grid" id="avatarGrid"></div>
+        </div>
+      </div>
+
+      <div class="spacer">
+        <button class="btn btn-primary" id="profileSubmitBtn">Entrar a la Sala 🔥</button>
+        <button class="btn btn-secondary" id="profileBackBtn">Volver</button>
+      </div>
+    </section>
+
+    <!-- SCREEN: LOBBY -->
+    <section id="screen-lobby" class="screen">
+      <div class="glass-card lobby-header-card">
+        <div class="lobby-top">
+          <div>
+            <div class="field-label">Código de sala</div>
+            <div class="room-code-big" id="lobbyCode">----</div>
+          </div>
+          <div class="qr-box">
+            <img id="lobbyQr" alt="QR de la sala" />
+          </div>
+        </div>
+        <div class="join-url" id="joinUrlText">...</div>
+      </div>
+
+      <div class="glass-card lobby-body-card">
+        <div id="classicPlayersSection" class="lobby-players-wrap">
+          <div class="lobby-section-head">
+            <span class="field-label" style="margin:0;">Jugadores en sala</span>
+            <span class="badge badge-small" id="lobbyCountBadge">0</span>
+          </div>
+          <div class="player-list" id="lobbyPlayers"></div>
+        </div>
+
+        <div id="teamsLobbySection" class="teams-lobby-wrap hidden">
+          <div class="lobby-section-head">
+            <span class="field-label" style="margin:0;">Toca un equipo para cambiarte</span>
+            <button type="button" class="icon-btn btn-mini hidden" id="shuffleTeamsBtn">🔀 Repartir al azar</button>
+          </div>
+          <div class="teams-columns">
+            <div class="team-box team-red" id="teamRedBox" role="button" tabindex="0">
+              <div class="team-box-head">
+                <span>🔴 Rojo</span>
+                <span class="team-count-badge" id="redCountBadge">0</span>
+              </div>
+              <div class="team-member-list" id="teamRedList"></div>
+            </div>
+            <div class="team-box team-blue" id="teamBlueBox" role="button" tabindex="0">
+              <div class="team-box-head">
+                <span>🔵 Azul</span>
+                <span class="team-count-badge" id="blueCountBadge">0</span>
+              </div>
+              <div class="team-member-list" id="teamBlueList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="hostControls" class="hidden">
+          <div class="gametype-row">
+            <button type="button" class="gametype-btn selected" data-gametype="classic">🔥 Clásico</button>
+            <button type="button" class="gametype-btn" data-gametype="teams">⚔️ Equipos</button>
+          </div>
+
+          <div class="modes">
+            <button class="mode-btn" data-mode="salseo">😏 Salseo</button>
+            <button class="mode-btn selected" data-mode="picante">🔥 Picante</button>
+            <button class="mode-btn" data-mode="caos">💀 Sin Filtros</button>
+          </div>
+
+          <label class="toggle-row" id="surpriseToggleRow" for="surpriseToggle">
+            <div class="toggle-label">
+              <span>🃏 Cartas Sorpresa</span>
+              <small>Faroles, traidores, confesiones y relámpagos</small>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="surpriseToggle" checked />
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <div id="guestLobbyInfo" class="guest-lobby-info hidden">
+          <p class="sub">⏳ Esperando a que el Host empiece la fiesta…</p>
+          <p class="guest-mode-pill" id="guestModeReadout"></p>
+        </div>
+      </div>
+
+      <div class="spacer">
+        <button class="btn btn-primary hidden" id="startBtn" disabled>Empezar Fiesta (mín. 3)</button>
+        <button class="btn btn-secondary btn-compact" id="leaveBtn">Salir de la sala</button>
+      </div>
+    </section>
+
+    <!-- SCREEN: VOTE (CLASSIC SIMULTANEOUS) -->
+    <section id="screen-vote" class="screen">
+      <div class="round-top-row">
+        <span class="badge" id="voteRoundBadge" style="margin-bottom:0;">Ronda 1</span>
+        <span class="vote-mini-progress" id="voteMiniProgress">0/0 votos</span>
+      </div>
+
+      <div class="kamikaze-banner" id="kamikazeBanner">
+        <div class="kamikaze-title">🎭 CARTA SORPRESA · FAROL KAMIKAZE</div>
+        <div class="kamikaze-desc">Si te votas a ti mismo y ganas la ronda, te salvas y beben TODOS los demás 1 trago.</div>
+      </div>
+
+      <div class="question-box compact-qbox">
+        <span class="badge badge-infiltrated hidden" id="classicInfiltratedBadge">🕵️ PREGUNTA INFILTRADA · ALGUIEN DE LA SALA LA ESCRIBIÓ</span>
+        <div class="question-text" id="questionText">...</div>
+      </div>
+
+      <div class="vote-grid" id="voteGrid"></div>
+
+      <div class="host-tools hidden" id="hostVoteTools">
+        <button class="icon-btn" id="skipQBtn">Cambiar pregunta 🔀</button>
+        <button class="icon-btn" id="forceCloseBtn">Forzar cierre ⏹️</button>
+      </div>
+    </section>
+
+    <!-- SCREEN: WAITING (CLASSIC) -->
+    <section id="screen-waiting" class="screen">
+      <div class="glass-card waiting-header">
+        <h2 id="waitingTitle" style="margin-bottom:4px;">✅ Voto registrado</h2>
+        <p class="sub" id="waitingText">Han votado 0 de 0 jugadores...</p>
+        <p class="waiting-reminder" id="waitingQuestionReminder"></p>
+      </div>
+
+      <div class="glass-card waiting-list-card">
+        <div class="waiting-list" id="waitingList"></div>
+      </div>
+
+      <div class="spacer">
+        <div class="host-tools hidden" id="hostWaitingTools">
+          <button class="btn btn-secondary btn-compact" id="forceCloseWaitBtn">Forzar cierre ⏹️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN: SUSPENSE (SHARED) -->
+    <section id="screen-suspense" class="screen">
+      <div class="center-box">
+        <p class="sub" style="font-size:1.2rem; font-weight:700; color:#fff;" id="suspenseLabel">Contando votos anónimos... 🥁</p>
+        <div class="countdown-num" id="countdownNum">3</div>
+        <p class="sub">Preparad los vasos 🍻</p>
+      </div>
+    </section>
+
+    <!-- SCREEN: RESULTS (CLASSIC) -->
+    <section id="screen-results" class="screen">
+      <div class="winner-banner" id="winnerBanner">
+        <span class="badge badge-bomb hidden" id="resultBombBadge" style="margin-bottom:6px;">💀 PREGUNTA BOMBA</span>
+        <div class="result-tag" id="resultTag">EL GRUPO HA HABLADO</div>
+        <h1 id="winnerNames" style="margin:6px 0 2px; font-size:1.7rem;">...</h1>
+        <div class="drink-pill" id="drinkPill">🍺 BEBE 1 TRAGO</div>
+      </div>
+
+      <div id="surpriseArea"></div>
+
+      <p class="sub" style="font-weight:700; color:#fff; font-size:0.86rem;">Recuento anónimo de votos:</p>
+      <div class="bars" id="resultBars"></div>
+
+      <div class="spacer">
+        <div id="hostResultTools" class="host-result-tools hidden">
+          <button class="btn btn-primary" id="hostNextBtn">Siguiente Pregunta 🔥</button>
+          <div class="host-tools">
+            <button class="icon-btn hidden" id="skipSurpriseBtn">Saltar carta</button>
+            <button class="icon-btn" id="backLobbyBtn">Volver al Lobby</button>
+          </div>
+        </div>
+        <p class="sub hidden" id="guestResultWait" style="text-align:center;">⏳ Esperando al Host…</p>
+      </div>
+    </section>
+
+    <!-- SCREEN: LIGHTNING CARD (CLASSIC) -->
+    <section id="screen-lightning" class="screen">
+      <div class="round-top-row">
+        <span class="badge badge-lightning" id="lightningRoundBadge">Ronda 1 · ⚡ RELÁMPAGO</span>
+      </div>
+
+      <div class="lightning-box">
+        <div style="font-size:3rem; margin-bottom:10px;">⚡</div>
+        <span class="badge badge-lightning" style="margin-bottom:12px;">CARTA RELÁMPAGO</span>
+        <div class="lightning-title" id="lightningTitle">...</div>
+        <div class="lightning-text" id="lightningText">...</div>
+      </div>
+
+      <div class="spacer">
+        <button class="btn btn-primary hidden" id="lightningNextBtn">Hecho, siguiente ronda 🔥</button>
+        <p class="sub hidden" id="guestLightningWait" style="text-align:center;">⏳ Esperando al Host…</p>
+      </div>
+    </section>
+
+    <!-- SCREEN: TEAM ACTIVE -->
+    <section id="screen-team-active" class="screen">
+      <div class="round-top-row">
+        <span class="badge" id="teamActiveRoundBadge" style="margin-bottom:0;">Turno 1</span>
+        <span class="vote-mini-progress" id="teamActiveProgress">0/0 listos</span>
+      </div>
+
+      <div class="silent-banner" id="teamSilentBanner">🤫 PROHIBIDO HABLAR NI HACER SEÑAS</div>
+
+      <div class="question-box team-qbox">
+        <span class="badge badge-infiltrated hidden" id="teamActiveInfiltratedBadge">🕵️ PREGUNTA INFILTRADA · ALGUIEN DE LA SALA LA ESCRIBIÓ</span>
+        <div class="target-pill" id="teamActiveTargetBadge">🎯 OBJETIVO: Exactamente 1 debéis pulsar SÍ</div>
+        <div class="question-text" id="teamActiveQuestion">...</div>
+      </div>
+
+      <div class="team-answer-actions">
+        <button type="button" class="btn btn-yes" id="btnTeamYes">✋ SÍ, estoy en el Top</button>
+        <button type="button" class="btn btn-no" id="btnTeamNo">🙅 NO estoy</button>
+      </div>
+
+      <div class="host-tools hidden" id="hostTeamActiveTools">
+        <button class="icon-btn" id="skipTeamQBtn">Cambiar pregunta 🔀</button>
+        <button class="icon-btn" id="forceCloseTeamBtn">Forzar cierre ⏹️</button>
+      </div>
+    </section>
+
+    <!-- SCREEN: TEAM WAIT (ACTIVE TEAM AFTER ANSWERING) -->
+    <section id="screen-team-wait" class="screen">
+      <div class="glass-card waiting-header">
+        <h2 id="teamWaitTitle" style="margin-bottom:4px;">✅ Respuesta registrada</h2>
+        <p class="sub" id="teamWaitText">Han votado 0 de 0 de tu equipo...</p>
+        <p class="waiting-reminder" id="teamWaitQuestion"></p>
+      </div>
+
+      <div class="glass-card waiting-list-card">
+        <div class="waiting-list" id="teamWaitList"></div>
+      </div>
+
+      <div class="spacer">
+        <div class="host-tools hidden" id="hostTeamWaitTools">
+          <button class="btn btn-secondary btn-compact" id="forceCloseTeamWaitBtn">Forzar cierre ⏹️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN: TEAM SPECTATOR (RIVAL TEAM) -->
+    <section id="screen-team-spectator" class="screen">
+      <div class="round-top-row">
+        <span class="badge" id="teamSpecRoundBadge" style="margin-bottom:0;">Turno 1</span>
+        <span class="vote-mini-progress" id="teamSpecMini">0/0 listos</span>
+      </div>
+
+      <div class="referee-banner">👀 Modo árbitro: ¡vigilad que no hablen ni se hagan señas!</div>
+
+      <div class="question-box team-qbox">
+        <span class="badge badge-infiltrated hidden" id="teamSpecInfiltratedBadge">🕵️ PREGUNTA INFILTRADA · ALGUIEN DE LA SALA LA ESCRIBIÓ</span>
+        <div class="target-pill" id="teamSpecTarget">🎯 OBJETIVO: Exactamente 1</div>
+        <div class="question-text" id="teamSpecQuestion">...</div>
+      </div>
+
+      <div class="glass-card waiting-list-card">
+        <p class="sub" id="teamSpecProgress" style="margin-bottom:8px; font-weight:700; color:#fff;">Han votado 0 de 0...</p>
+        <div class="waiting-list" id="teamSpecList"></div>
+      </div>
+
+      <div class="host-tools hidden" id="hostTeamSpecTools">
+        <button class="icon-btn" id="skipTeamSpecQBtn">Cambiar pregunta 🔀</button>
+        <button class="icon-btn" id="forceCloseTeamSpecBtn">Forzar cierre ⏹️</button>
+      </div>
+    </section>
+
+    <!-- SCREEN: TEAM REVEAL -->
+    <section id="screen-team-reveal" class="screen">
+      <div class="winner-banner" id="teamRevealBanner">
+        <div class="result-tag" id="teamRevealTag">RESULTADO DEL TURNO</div>
+        <h1 id="teamRevealCount" style="margin:6px 0 4px; font-size:1.35rem;">Objetivo: 2 · Han pulsado SÍ: 2</h1>
+        <div class="drink-pill" id="teamRevealPill">🔥 ¡RACHA!</div>
+      </div>
+
+      <span class="badge badge-infiltrated hidden" id="teamRevealInfiltratedBadge" style="align-self:center; margin-bottom:6px;">🕵️ PREGUNTA INFILTRADA · ALGUIEN DE LA SALA LA ESCRIBIÓ</span>
+      <p class="team-reveal-q" id="teamRevealQuestion"></p>
+
+      <div class="reveal-columns">
+        <div class="reveal-col yes-col">
+          <div class="reveal-col-head">✋ Dijeron SÍ</div>
+          <div class="reveal-col-list" id="teamRevealYesList"></div>
+        </div>
+        <div class="reveal-col no-col">
+          <div class="reveal-col-head">🙅 Dijeron NO</div>
+          <div class="reveal-col-list" id="teamRevealNoList"></div>
+        </div>
+      </div>
+
+      <div class="spacer">
+        <div id="hostTeamRevealTools" class="host-result-tools hidden">
+          <button class="btn btn-primary" id="teamNextBtn">Siguiente Turno 🔥</button>
+          <div class="host-tools">
+            <button class="icon-btn" id="teamBackLobbyBtn">Volver al Lobby</button>
+          </div>
+        </div>
+        <p class="sub hidden" id="guestTeamRevealWait" style="text-align:center;">⏳ Esperando al Host…</p>
+      </div>
+    </section>
+
+    <!-- SCREEN: TEAM VICTORY -->
+    <section id="screen-team-victory" class="screen">
+      <div class="winner-banner victory-banner" id="teamVictoryBanner">
+        <div class="result-tag">🏆 FIN DE PARTIDA</div>
+        <h1 id="teamVictoryTitle" style="margin:6px 0 4px; font-size:1.6rem;">¡VICTORIA DEL EQUIPO ROJO!</h1>
+        <div class="drink-pill" id="teamVictoryPenalty">🍺 EL EQUIPO PERDEDOR BEBE 3 TRAGOS (O CHUPITO)</div>
+      </div>
+
+      <p class="sub" id="teamVictoryStats" style="text-align:center; font-weight:700; color:#fff; margin-bottom:8px;">Objetivo: 1 · Han pulsado SÍ: 1</p>
+
+      <div class="reveal-columns">
+        <div class="reveal-col yes-col">
+          <div class="reveal-col-head">✋ Dijeron SÍ</div>
+          <div class="reveal-col-list" id="teamVictoryYesList"></div>
+        </div>
+        <div class="reveal-col no-col">
+          <div class="reveal-col-head">🙅 Dijeron NO</div>
+          <div class="reveal-col-list" id="teamVictoryNoList"></div>
+        </div>
+      </div>
+
+      <div class="spacer">
+        <div id="hostVictoryTools" class="host-result-tools hidden">
+          <button class="btn btn-primary" id="rematchBtn">🔁 Revancha</button>
+          <div class="host-tools">
+            <button class="icon-btn" id="victoryLobbyBtn">Volver al Lobby</button>
+          </div>
+        </div>
+        <p class="sub hidden" id="guestVictoryWait" style="text-align:center;">⏳ Esperando al Host…</p>
+      </div>
+    </section>
+
+    <!-- SCREEN: PARTY SUMMARY (WRAPPED) -->
+    <section id="screen-party-summary" class="screen">
+      <div class="summary-header">
+        <div class="result-tag">🎉 PARTY WRAPPED</div>
+        <h1 class="summary-title">🏆 RESUMEN DE LA NOCHE</h1>
+      </div>
+
+      <div class="summary-scroll">
+        <div class="glass-card summary-podium-card">
+          <div class="field-label" style="margin-bottom:8px;">🥃 Podio de Tragos</div>
+          <div class="summary-podium" id="summaryPodium"></div>
+        </div>
+
+        <div class="summary-awards" id="summaryAwards"></div>
+      </div>
+
+      <div class="spacer">
+        <button class="btn btn-primary hidden" id="newPartyBtn">🔄 Volver al Lobby (Nueva Fiesta)</button>
+        <p class="sub hidden" id="guestSummaryWait" style="text-align:center;">⏳ Esperando al Host…</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: RANKING -->
+  <div class="modal-backdrop" id="rankModal">
+    <div class="modal">
+      <h2>🍻 Ranking de Tragos</h2>
+      <div id="rankList" style="margin:12px 0 18px;"></div>
+      <button class="btn btn-secondary" id="closeRankBtn">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- MODAL: INFILTRATE QUESTION -->
+  <div class="modal-backdrop" id="infiltrateModal">
+    <div class="modal">
+      <h2>✉️ Infiltrar Pregunta Anónima</h2>
+      <p class="sub" id="infiltrateHelp">Nadie sabrá que la escribiste tú. Saldrá en las próximas rondas.</p>
+      <div id="infiltratePreviewWrap" class="infiltrate-preview hidden">
+        <div class="field-label" style="margin-bottom:4px;">Vista previa en Equipos:</div>
+        <div id="infiltratePreview" class="infiltrate-preview-text"></div>
+      </div>
+      <input type="text" id="infiltrateInput" placeholder="Ej: ¿Quién del grupo..." maxlength="140" style="width:100%; margin:12px 0 14px;" />
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-secondary" id="cancelInfiltrateBtn">Cancelar</button>
+        <button class="btn btn-primary" id="saveInfiltrateBtn">Infiltrar 🕵️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TRANSFER HOST -->
+  <div class="modal-backdrop" id="transferHostModal">
+    <div class="modal">
+      <h2>👑 Ceder Host</h2>
+      <p class="sub" style="margin-bottom:12px;">Elige a un jugador conectado para pasarle el control de la sala al instante:</p>
+      <div id="transferHostList" class="transfer-host-list"></div>
+      <button class="btn btn-secondary" id="cancelTransferHostBtn" style="margin-top:12px;">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- MODAL: END PARTY CONFIRM -->
+  <div class="modal-backdrop" id="endPartyConfirmModal">
+    <div class="modal">
+      <h2>🏁 ¿Terminar la fiesta?</h2>
+      <p class="sub" style="margin:10px 0 16px;">Se calcularán el podio de tragos y los premios de la noche para todos los móviles.</p>
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-secondary" id="cancelEndPartyBtn">Seguir jugando</button>
+        <button class="btn btn-primary" id="confirmEndPartyBtn">🏁 Sí, terminar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
