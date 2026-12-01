@@ -81,3 +81,48 @@ test("GET /api/info y /api/qr/:code usan Host y X-Forwarded-Proto reales", async
     await app.close();
   }
 });
+
+test("PWA: manifest.json, sw.js e iconos PNG reales con dimensiones exactas", async () => {
+  const app = createApp();
+  const port = await app.listen(0);
+
+  try {
+    const manifestRes = await requestRaw(port, "/manifest.json");
+    assert.equal(manifestRes.status, 200);
+    const manifest = JSON.parse(manifestRes.body.toString("utf8"));
+    assert.equal(manifest.name, "SIN FILTROS 🔥");
+    assert.equal(manifest.short_name, "SIN FILTROS");
+    assert.equal(manifest.start_url, "/");
+    assert.equal(manifest.display, "standalone");
+    assert.equal(manifest.orientation, "portrait");
+    assert.equal(manifest.background_color, "#090612");
+    assert.equal(manifest.theme_color, "#090612");
+    assert.equal(manifest.icons.length, 2);
+    for (const ic of manifest.icons) {
+      assert.equal(ic.purpose, "any maskable");
+    }
+
+    const swRes = await requestRaw(port, "/sw.js");
+    assert.equal(swRes.status, 200);
+    const swText = swRes.body.toString("utf8");
+    assert.ok(swText.includes("/socket.io"), "sw.js debe excluir /socket.io");
+    assert.ok(swText.includes("/api/"), "sw.js debe excluir /api/");
+
+    const expectedIcons = [
+      { path: "/icons/icon-192.png", width: 192, height: 192 },
+      { path: "/icons/icon-512.png", width: 512, height: 512 },
+      { path: "/icons/apple-touch-icon.png", width: 180, height: 180 }
+    ];
+    for (const ic of expectedIcons) {
+      const res = await requestRaw(port, ic.path);
+      assert.equal(res.status, 200, `${ic.path} debe devolver 200`);
+      assert.equal(res.headers["content-type"], "image/png");
+      // Firma PNG + IHDR (width en bytes 16..19, height en bytes 20..23)
+      assert.deepEqual([...res.body.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+      assert.equal(res.body.readUInt32BE(16), ic.width);
+      assert.equal(res.body.readUInt32BE(20), ic.height);
+    }
+  } finally {
+    await app.close();
+  }
+});

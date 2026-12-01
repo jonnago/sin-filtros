@@ -35,7 +35,7 @@ body {
   width: 100%;
   max-width: 460px;
   height: 100dvh;
-  padding: 14px 16px;
+  padding: calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   position: relative;
@@ -55,7 +55,7 @@ body {
   text-align: center;
   font-size: 0.85rem;
   font-weight: 800;
-  padding: 7px 12px;
+  padding: calc(7px + env(safe-area-inset-top)) 12px 7px;
   z-index: 50;
 }
 
@@ -63,7 +63,7 @@ body {
 
 .toast {
   position: fixed;
-  bottom: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%) translateY(16px);
   background: #231838;
@@ -1469,5 +1469,41 @@ canvas#confetti {
   text-align: right;
   white-space: nowrap;
 }
+
+/* PWA Install Button & Modal */
+.btn-install {
+  margin-top: 6px;
+  padding: 11px 14px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+}
+
+.btn-install:active {
+  color: #fff;
+  border-color: var(--cyan);
+  background: rgba(0, 240, 255, 0.1);
+}
+
+.install-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+
+.install-step {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 11px 13px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #fff;
+}
+
 
 

@@ -2,8 +2,15 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>SIN FILTROS 🔥 - Multijugador</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SIN FILTROS" />
+  <meta name="theme-color" content="#090612" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -42,6 +49,7 @@
         <div class="home-actions">
           <button class="btn btn-primary" id="btnGoCreate">🔥 Crear Sala</button>
           <button class="btn btn-secondary" id="btnGoJoin">📱 Unirse a Sala</button>
+          <button class="btn btn-install hidden" id="btnInstallApp">📲 Instalar App en el móvil</button>
         </div>
       </div>
     </section>
@@ -458,6 +466,19 @@
         <button class="btn btn-secondary" id="cancelEndPartyBtn">Seguir jugando</button>
         <button class="btn btn-primary" id="confirmEndPartyBtn">🏁 Sí, terminar</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: INSTALAR PWA (iOS / MANUAL) -->
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal">
+      <h2>📲 Instalar SIN FILTROS</h2>
+      <p class="sub" style="margin-top:6px;">Ábrela a pantalla completa y sin barra del navegador como una app nativa:</p>
+      <div class="install-steps">
+        <div class="install-step">1. Pulsa el icono Compartir ⬆️ abajo</div>
+        <div class="install-step">2. Selecciona "Añadir a pantalla de inicio"</div>
+      </div>
+      <button class="btn btn-primary" id="closeInstallModalBtn">Entendido 🔥</button>
     </div>
   </div>
 

@@ -1555,4 +1555,65 @@
     soundEnabled = !soundEnabled;
     $("btnSound").textContent = soundEnabled ? "🔊" : "🔇";
   });
+
+  // --- PWA: SERVICE WORKER E INSTALACIÓN ---
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
+  }
+
+  let deferredInstallPrompt = null;
+
+  function isRunningStandalone() {
+    return (
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function updateInstallButton() {
+    const btn = $("btnInstallApp");
+    if (!btn) return;
+    btn.classList.toggle("hidden", isRunningStandalone());
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updateInstallButton();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    updateInstallButton();
+    showToast("🎉 ¡SIN FILTROS instalada en tu móvil!");
+  });
+
+  const btnInstallApp = $("btnInstallApp");
+  if (btnInstallApp) {
+    btnInstallApp.addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+        } catch {
+          // Ignorar cancelaciones
+        }
+        deferredInstallPrompt = null;
+        updateInstallButton();
+        return;
+      }
+      $("installModal").classList.add("open");
+    });
+  }
+
+  const closeInstallModalBtn = $("closeInstallModalBtn");
+  if (closeInstallModalBtn) {
+    closeInstallModalBtn.addEventListener("click", () => {
+      $("installModal").classList.remove("open");
+    });
+  }
+
+  updateInstallButton();
 })();
